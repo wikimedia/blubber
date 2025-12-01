@@ -139,7 +139,7 @@ func TestCopiesIncludes(t *testing.T) {
 func TestExpandIncludesAndCopies_TransitiveAndMergedCopies(t *testing.T) {
 	cfg, err := config.ReadYAMLConfig([]byte(`---
     version: v4
-    base: foo
+    base: an.example/base
     variants:
       build: {}
       foo:
