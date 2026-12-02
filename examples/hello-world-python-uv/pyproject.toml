@@ -1,0 +1,8 @@
+[project]
+name = "uv-blubber"
+version = "0.1.0"
+description = "Testing uv in blubber"
+requires-python = ">=3.11"
+dependencies = [
+    "ansicolors>=1.1.8",
+]

@@ -33,6 +33,9 @@ type PythonConfig struct {
 	// Use Poetry for package management
 	Poetry PoetryConfig `json:"poetry"`
 
+	// Use uv for package management
+	Uv UvConfig `json:"uv"`
+
 	// Specify a specific version of setuptools to install (T418253)
 	SetuptoolsVersion string `json:"setuptools-version"`
 
@@ -55,6 +58,14 @@ type PoetryConfig struct {
 	Without string `json:"without" validate:"omitempty"`
 }
 
+// UvConfig holds configuration fields related to installation of project
+// dependencies via uv.
+type UvConfig struct {
+	Version string   `json:"version" validate:"omitempty,pypkgver"`
+	NoGroup []string `json:"no-group"`
+	UvPip   Flag     `json:"uvpip"`
+}
+
 // Dependencies returns variant dependencies.
 func (pc PythonConfig) Dependencies() []string {
 	return pc.Requirements.Dependencies()
@@ -66,6 +77,7 @@ func (pc *PythonConfig) Merge(pc2 PythonConfig) {
 	pc.UseSystemSitePackages.Merge(pc2.UseSystemSitePackages)
 	pc.UseNoDepsFlag.Merge(pc2.UseNoDepsFlag)
 	pc.Poetry.Merge(pc2.Poetry)
+	pc.Uv.Merge(pc2.Uv)
 	if pc2.Version != "" {
 		pc.Version = pc2.Version
 	}
@@ -109,6 +121,17 @@ func (pc *PoetryConfig) Merge(pc2 PoetryConfig) {
 	}
 }
 
+// Merge two UvConfig structs.
+func (pc *UvConfig) Merge(pc2 UvConfig) {
+	if pc2.Version != "" {
+		pc.Version = pc2.Version
+	}
+	if pc2.NoGroup != nil {
+		pc.NoGroup = pc2.NoGroup
+	}
+	pc.UvPip.Merge(pc2.UvPip)
+}
+
 // InstructionsForPhase injects instructions into the build related to Python
 // dependency installation.
 //
@@ -150,10 +173,7 @@ func (pc PythonConfig) InstructionsForPhase(phase build.Phase) []build.Instructi
 
 	switch phase {
 	case build.PhasePreInstall:
-		venv := pc.Venv
-		if venv == "" {
-			venv = DefaultPythonVenv
-		}
+		venv := pc.venvPath()
 
 		venvSetupCmd := []string{"-m", "venv", venv}
 		if pc.UseSystemSitePackages.True {
@@ -166,9 +186,10 @@ func (pc PythonConfig) InstructionsForPhase(phase build.Phase) []build.Instructi
 			"VIRTUAL_ENV": venv,
 			"PATH":        venv + "/bin:$PATH",
 		}})
-		ins = append(ins, pc.setupPipAndPoetry()...)
+		ins = append(ins, pc.setupPipAndPoetryAndUv()...)
 
-		if pc.usePoetry() {
+		switch {
+		case pc.usePoetry():
 			cmd := []string{"install", "--no-root"}
 
 			// Poetry 2.x
@@ -186,7 +207,30 @@ func (pc PythonConfig) InstructionsForPhase(phase build.Phase) []build.Instructi
 
 			ins = append(ins, build.CreateDirectory(PythonPoetryVenvs))
 			ins = append(ins, build.Run{"poetry", cmd})
-		} else {
+
+		case pc.useUv():
+			var cmd []string
+
+			if pc.Uv.UvPip.True {
+				// Install using `uv pip install -r <requirements>`
+				cmd = append(cmd, "pip", "install")
+				cmd = append(cmd, pc.RequirementsArgs()...)
+			} else {
+				// Install using `uv sync`. --frozen fails the build if
+				// uv.lock is out of date rather than re-resolving and
+				// rewriting the lockfile inside the image. --inexact stops
+				// uv from uninstalling packages absent from the lockfile,
+				// preserving the tooling (e.g. tox) Blubber installs into
+				// the shared venv, in line with the pip and Poetry paths.
+				cmd = append(cmd, "sync", "--frozen", "--inexact")
+				for _, group := range pc.Uv.NoGroup {
+					cmd = append(cmd, "--no-group", group)
+				}
+			}
+
+			ins = append(ins, build.Run{"uv", cmd})
+
+		default:
 			args := pc.RequirementsArgs()
 			if args != nil {
 				installCmd := []string{"-m", "pip", "install"}
@@ -217,7 +261,7 @@ func (pc PythonConfig) isEnabled() bool {
 	return pc.Version != "" && pc.Requirements != nil
 }
 
-func (pc PythonConfig) setupPipAndPoetry() []build.Instruction {
+func (pc PythonConfig) setupPipAndPoetryAndUv() []build.Instruction {
 	ins := []build.Instruction{}
 
 	ins = append(ins, build.RunAll{[]build.Run{
@@ -232,6 +276,18 @@ func (pc PythonConfig) setupPipAndPoetry() []build.Instruction {
 		ins = append(ins, build.Run{
 			pc.version(), []string{
 				"-m", "pip", "install", "-U", pc.poetryPackage(),
+			},
+		})
+	} else if pc.useUv() {
+		// uv ignores the active virtualenv when syncing a project; point it
+		// at the Blubber managed venv so dependencies land in the same
+		// environment used by the pip and Poetry code paths.
+		ins = append(ins, build.Env{map[string]string{
+			"UV_PROJECT_ENVIRONMENT": pc.venvPath(),
+		}})
+		ins = append(ins, build.Run{
+			pc.version(), []string{
+				"-m", "pip", "install", "-U", pc.uvPackage(),
 			},
 		})
 	}
@@ -271,12 +327,28 @@ func (pc PythonConfig) version() string {
 	return pc.Version
 }
 
+func (pc PythonConfig) venvPath() string {
+	if pc.Venv == "" {
+		return DefaultPythonVenv
+	}
+
+	return pc.Venv
+}
+
 func (pc PythonConfig) usePoetry() bool {
 	return pc.Poetry.Version != ""
 }
 
 func (pc PythonConfig) poetryPackage() string {
 	return "poetry" + pyVersionSpecifier(pc.Poetry.Version)
+}
+
+func (pc PythonConfig) useUv() bool {
+	return pc.Uv.Version != ""
+}
+
+func (pc PythonConfig) uvPackage() string {
+	return "uv" + pyVersionSpecifier(pc.Uv.Version)
 }
 
 func (pc PythonConfig) setuptoolsPackage() string {
