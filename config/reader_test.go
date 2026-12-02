@@ -194,6 +194,111 @@ func TestMultiIncludes(t *testing.T) {
 	}
 }
 
+// TestIncludesTransitiveBuilderDependencies tests that when a variant references
+// (via copies or includes) another variant that transitively inherits dependencies
+// through includes, those dependencies are correctly discovered and added to the
+// CopiesDepGraph.
+// Regression test for T411377.
+func TestIncludesTransitiveBuilderDependencies(t *testing.T) {
+	t.Run("target copies from variant that includes variant with custom builder", func(t *testing.T) {
+		cfg, err := config.ReadYAMLConfig([]byte(`---
+        version: v4
+        variants:
+          download:
+            base: foo
+          build:
+            base: bar
+            builders:
+              - custom:
+                  requirements:
+                    - from: download
+                      source: /tmp/src
+                      destination: /tmp/dst
+                  command: [./build.sh]
+          build-behind-proxy:
+            includes: [build]
+          runtime:
+            base: foo
+            copies:
+              - from: build-behind-proxy
+                source: /tmp/dst
+                destination: /tmp/dst`))
+
+		if assert.NoError(t, err) {
+			err := config.ExpandIncludesAndCopies(cfg, "runtime")
+			assert.NoError(t, err)
+
+			deps, err := cfg.CopiesDepGraph.GetDeps("runtime")
+			assert.NoError(t, err)
+			assert.Contains(t, deps, "download",
+				"'download' should be discovered via build-behind-proxy includes")
+			assert.Contains(t, deps, "build-behind-proxy")
+		}
+	})
+
+	t.Run("multi-level copies through includes", func(t *testing.T) {
+		cfg, err := config.ReadYAMLConfig([]byte(`---
+        version: v4
+        variants:
+          vard:
+            base: base-d
+          varc:
+            base: base-c
+            copies:
+              - from: vard
+                source: /d
+                destination: /d
+          varb:
+            base: base-b
+            includes: [varc]
+          vara:
+            base: base-a
+            copies:
+              - from: varb
+                source: /b
+                destination: /b`))
+
+		if assert.NoError(t, err) {
+			err := config.ExpandIncludesAndCopies(cfg, "vara")
+			assert.NoError(t, err)
+
+			deps, err := cfg.CopiesDepGraph.GetDeps("vara")
+			assert.NoError(t, err)
+			assert.Contains(t, deps, "vard",
+				"'vard' should be discovered transitively when varb includes varc which copies vard")
+			assert.Contains(t, deps, "varb")
+		}
+	})
+
+	t.Run("direct include of variant with custom builder requirements", func(t *testing.T) {
+		cfg, err := config.ReadYAMLConfig([]byte(`---
+        version: v4
+        variants:
+          download:
+            base: foo
+          build:
+            base: bar
+            builders:
+              - custom:
+                  requirements:
+                    - from: download
+                      source: /tmp/src
+                      destination: /tmp/dst
+                  command: [./build.sh]
+          build-behind-proxy:
+            includes: [build]`))
+
+		if assert.NoError(t, err) {
+			err := config.ExpandIncludesAndCopies(cfg, "build-behind-proxy")
+			assert.NoError(t, err)
+
+			deps, err := cfg.CopiesDepGraph.GetDeps("build-behind-proxy")
+			assert.NoError(t, err)
+			assert.Contains(t, deps, "download")
+		}
+	})
+}
+
 func TestGetVariant(t *testing.T) {
 	cfg, err := config.ReadYAMLConfig([]byte(`---
     version: v4

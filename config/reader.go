@@ -57,32 +57,40 @@ func ExpandVariant(config *Config, name string) (*VariantConfig, error) {
 func ExpandIncludesAndCopies(config *Config, name string) error {
 	BuildIncludesDepGraph(config)
 
-	vcfg, err := ExpandVariant(config, name)
+	expanded := make(map[string]bool)
+	toExpand := []string{name}
 
-	if err != nil {
-		return fmt.Errorf("processing includes for variant '%s': %s", name, err)
-	}
+	for len(toExpand) > 0 {
+		current := toExpand[0]
+		toExpand = toExpand[1:]
 
-	config.Variants[name] = *vcfg
-
-	// Defer construction of the copies dependencies until after the variant is
-	// expanded. This ensures that copies declared transitively via includes are
-	// also included. (see T289880)
-	buildCopiesDepGraph(config)
-
-	copiesDeps, err := config.CopiesDepGraph.GetDeps(name)
-
-	if err != nil {
-		return fmt.Errorf("processing copies for variant '%s': %s", name, err)
-	}
-
-	for _, stage := range copiesDeps {
-		vcfg, err := ExpandVariant(config, stage)
-		if err != nil {
-			return fmt.Errorf("processing includes for variant '%s': %s", stage, err)
+		if expanded[current] {
+			continue
 		}
 
-		config.Variants[stage] = *vcfg
+		vcfg, err := ExpandVariant(config, current)
+		if err != nil {
+			return fmt.Errorf("processing includes for variant '%s': %s", current, err)
+		}
+
+		config.Variants[current] = *vcfg
+		expanded[current] = true
+
+		// Reconstruct the copies dependencies graph after each variant is expanded.
+		// This ensures that dependencies declared transitively via includes and copies
+		// are incrementally discovered. (see T289880, T411377)
+		buildCopiesDepGraph(config)
+
+		copiesDeps, err := config.CopiesDepGraph.GetDeps(name)
+		if err != nil {
+			return fmt.Errorf("processing copies for variant '%s': %s", name, err)
+		}
+
+		for _, stage := range copiesDeps {
+			if !expanded[stage] {
+				toExpand = append(toExpand, stage)
+			}
+		}
 	}
 
 	return Validate(*config)
