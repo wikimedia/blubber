@@ -58,6 +58,45 @@ so it can be used with `docker run` and other `docker` subcommands. See the
 [docker buildx build][buildx-build] CLI reference for all available output
 options including those used to publish images to remote registries.
 
+### Image layer and cache efficiency
+
+To maximize BuildKit layer caching and minimize build times, organize your
+variant configuration so that frequently changing application source files do
+not invalidate the cache for expensive dependency installations:
+
+ 1. **Use `requirements` for dependency manifests:**
+    Specify dependency files (e.g. `package.json`, `package-lock.json`,
+    `requirements.txt`, or `composer.json`) using the `requirements` directive.
+    Blubber copies these files during the pre-installation phase before executing
+    language builders (`node`, `python`, `php`, or custom `builder`).
+
+ 2. **Isolate dependency installation from application code:**
+    By declaring `requirements`, the package installation step forms a distinct
+    layer cached by BuildKit. Subsequent builds will reuse this cached layer as
+    long as your dependency manifests remain unchanged, even when application
+    source files are edited.
+
+Example:
+
+```yaml
+# syntax = docker-registry.wikimedia.org/repos/releng/blubber/buildkit:v1.9.0
+version: v4
+variants:
+  build:
+    base: docker-registry.wikimedia.org/bookworm
+    # Copy only dependency definitions first
+    requirements:
+      - from: local
+        source: package.json
+      - from: local
+        source: package-lock.json
+    node:
+      requirements: true
+    # Application sources copied later in the build phase
+    copies:
+      - from: local
+```
+
 ## Compatibility
 
 ### Docker Bake
