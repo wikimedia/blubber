@@ -1,4 +1,14 @@
 
+<a name="v1.10.0"></a>
+## [v1.10.0](https://gitlab.wikimedia.org/repos/releng/blubber/compare/v1.9.0...v1.10.0)
+
+> 2026-12-02
+
+### Python
+
+* Add support for uv package management
+
+
 <a name="v1.9.0"></a>
 ## [v1.9.0](https://gitlab.wikimedia.org/repos/releng/blubber/compare/v1.8.1...v1.9.0)
 
