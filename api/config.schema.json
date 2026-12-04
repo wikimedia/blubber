@@ -28,7 +28,7 @@
     "v4.PythonBuilder" : {
       "type" : "object",
       "title" : "python",
-      "description" : "Predefined configurations for Python build tools",
+      "description" : "Predefined configurations for Python build tools. Since `v0.23.0`, Blubber installs dependencies inside a virtual environment created with `python -m venv`; Debian/Ubuntu base images that do not include `ensurepip` (e.g. `python3-bookworm`) must explicitly install `python3-venv` via `apt.packages`.",
       "properties" : {
         "version" : {
           "type" : "string",

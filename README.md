@@ -32,6 +32,12 @@ variants:
 The `syntax` is a reference to a container image that BuildKit will use to
 process the configuration (known as a [BuildKit frontend][buildkit-frontend]).
 
+> **Note when upgrading from `<= v0.22.0` to `>= v0.23.0`:** Starting in
+> `v0.23.0`, the [Python builder][doc-python-builder] creates a virtual
+> environment using `python -m venv`. Base images without `ensurepip` (such as
+> Debian-based `python3-bookworm` images) must explicitly install `python3-venv`
+> via `apt.packages`.
+
 The `version` is the major version of the configuration schema accepted by
 Blubber. It rarely changes (only with breaking changes to the schema) and
 Blubber will let you know if it isn't right.
@@ -196,4 +202,5 @@ enable SBOM and provenance metadata creation during a build.
 [in-toto]: https://github.com/in-toto/attestation
 [bk-image-attestation-storage]: https://github.com/moby/buildkit/blob/master/docs/attestations/attestation-storage.md
 [doc-examples]: https://doc.wikimedia.org/releng/blubber/examples/01-basic-usage.html
+[doc-python-builder]: https://doc.wikimedia.org/releng/blubber/examples/06-python-builder.html
 [doc-reference]: https://doc.wikimedia.org/releng/blubber/configuration.html

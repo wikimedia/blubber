@@ -2,6 +2,19 @@ Feature: Python builder
   Blubber supports a specialized Python builder for easy and consistent
   dependency installation and setup for Python projects.
 
+  Starting with Blubber `v0.23.0`, the Python builder creates and activates a
+  virtual environment (`python -m venv`, at `/opt/lib/venv` by default) before
+  installing dependencies. Base images that do not include Python's `ensurepip`
+  module (such as Debian/Ubuntu images like `debian:trixie` or
+  `docker-registry.wikimedia.org/python3-bookworm`) must explicitly install
+  `python3-venv` under `apt.packages` (see the `use-system-site-packages`
+  example below).
+
+  **Upgrading from `v0.22.0` or earlier:** Prior to `v0.23.0`, Blubber did not
+  create a virtual environment and did not require `python3-venv`. If your
+  build fails after upgrading `# syntax` to `v0.23.0` or newer with
+  `ensurepip is not available`, add `python3-venv` to `apt.packages`.
+
   Background:
     Given "examples/hello-world-python" as a working directory
 
