@@ -52,10 +52,11 @@ type PythonConfig struct {
 // PoetryConfig holds configuration fields related to installation of project
 // dependencies via Poetry.
 type PoetryConfig struct {
-	Version string `json:"version" validate:"omitempty,pypkgver"`
-	Devel   Flag   `json:"devel"`
-	Only    string `json:"only" validate:"omitempty"`
-	Without string `json:"without" validate:"omitempty"`
+	Version   string `json:"version" validate:"omitempty,pypkgver"`
+	Devel     Flag   `json:"devel"`
+	Only      string `json:"only" validate:"omitempty"`
+	Without   string `json:"without" validate:"omitempty"`
+	NoInstall Flag   `json:"no-install"`
 }
 
 // UvConfig holds configuration fields related to installation of project
@@ -119,6 +120,7 @@ func (pc *PoetryConfig) Merge(pc2 PoetryConfig) {
 	if pc2.Without != "" {
 		pc.Without = pc2.Without
 	}
+	pc.NoInstall.Merge(pc2.NoInstall)
 }
 
 // Merge two UvConfig structs.
@@ -190,23 +192,26 @@ func (pc PythonConfig) InstructionsForPhase(phase build.Phase) []build.Instructi
 
 		switch {
 		case pc.usePoetry():
-			cmd := []string{"install", "--no-root"}
-
-			// Poetry 2.x
-			if pc.Poetry.Only != "" {
-				cmd = append(cmd, "--only", pc.Poetry.Only)
-			}
-			if pc.Poetry.Without != "" {
-				cmd = append(cmd, "--without", pc.Poetry.Without)
-			}
-
-			// Poetry 1.x
-			if pc.Poetry.Only == "" && pc.Poetry.Without == "" && !pc.Poetry.Devel.True {
-				cmd = append(cmd, "--no-dev")
-			}
-
 			ins = append(ins, build.CreateDirectory(PythonPoetryVenvs))
-			ins = append(ins, build.Run{"poetry", cmd})
+
+			if !pc.Poetry.NoInstall.True {
+				cmd := []string{"install", "--no-root"}
+
+				// Poetry 2.x
+				if pc.Poetry.Only != "" {
+					cmd = append(cmd, "--only", pc.Poetry.Only)
+				}
+				if pc.Poetry.Without != "" {
+					cmd = append(cmd, "--without", pc.Poetry.Without)
+				}
+
+				// Poetry 1.x
+				if pc.Poetry.Only == "" && pc.Poetry.Without == "" && !pc.Poetry.Devel.True {
+					cmd = append(cmd, "--no-dev")
+				}
+
+				ins = append(ins, build.Run{"poetry", cmd})
+			}
 
 		case pc.useUv():
 			var cmd []string
@@ -258,7 +263,7 @@ func (pc PythonConfig) InstructionsForPhase(phase build.Phase) []build.Instructi
 }
 
 func (pc PythonConfig) isEnabled() bool {
-	return pc.Version != "" && pc.Requirements != nil
+	return pc.Version != "" && (pc.Requirements != nil || (pc.usePoetry() && pc.Poetry.NoInstall.True))
 }
 
 func (pc PythonConfig) setupPipAndPoetryAndUv() []build.Instruction {

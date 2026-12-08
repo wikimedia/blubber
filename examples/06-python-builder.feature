@@ -142,3 +142,22 @@ Feature: Python builder
       """
     When you build and run the "hello" variant
     Then the entrypoint will have run successfully
+
+  @set3
+  Scenario: Installing Poetry without installing dependencies
+    Given this "blubber.yaml"
+      """
+      version: v4
+      variants:
+        hello:
+          base: python:3.14-trixie
+          builders:
+            - python:
+                version: python3
+                poetry:
+                  version: ==2.0.1
+                  no-install: true
+          entrypoint: [poetry, --version]
+      """
+    When you build and run the "hello" variant
+    Then the entrypoint will have run successfully

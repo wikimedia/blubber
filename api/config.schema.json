@@ -64,6 +64,10 @@
             "without" : {
               "type" : "string",
               "description" : "Poetry 2.x dependency groups to exclude (e.g. `dev` or `dev,test`). Translates to `--without dev,test`. Not compatible with `devel` field."
+            },
+            "no-install" : {
+              "type" : "boolean",
+              "description" : "Whether to skip running `poetry install` after installing Poetry."
             }
           }
         },

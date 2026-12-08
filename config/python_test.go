@@ -441,6 +441,110 @@ func TestPythonConfigWithPoetry2Without(t *testing.T) {
 	})
 }
 
+func TestPythonConfigWithPoetryNoInstall(t *testing.T) {
+	cfg := config.PythonConfig{
+		Version: "python3",
+		Poetry: config.PoetryConfig{
+			Version:   "==2.2.1",
+			NoInstall: config.Flag{True: true, Set: true},
+		},
+	}
+
+	t.Run("PhasePreInstall", func(t *testing.T) {
+		assert.Equal(t,
+			[]build.Instruction{
+				build.Run{Command: "python3", Arguments: []string{"-m", "venv", "/opt/lib/venv"}},
+				build.Env{Definitions: map[string]string{"PATH": "/opt/lib/venv/bin:$PATH", "VIRTUAL_ENV": "/opt/lib/venv"}},
+				build.RunAll{Runs: []build.Run{
+					{Command: "python3", Arguments: []string{"-m", "pip", "install", "-U", "setuptools!=60.9.0"}},
+					{Command: "python3", Arguments: []string{"-m", "pip", "install", "-U", "wheel", "tox", "pip"}}}},
+				build.Env{Definitions: map[string]string{"POETRY_VIRTUALENVS_PATH": "/opt/lib/poetry"}},
+				build.Run{Command: "python3", Arguments: []string{"-m", "pip", "install", "-U", "poetry==2.2.1"}},
+				build.Run{Command: "mkdir -p", Arguments: []string{"/opt/lib/poetry"}}},
+			cfg.InstructionsForPhase(build.PhasePreInstall),
+		)
+	})
+
+	t.Run("PhasePrivilegeDropped", func(t *testing.T) {
+		assert.Empty(t, cfg.InstructionsForPhase(build.PhasePrivilegeDropped))
+	})
+
+	t.Run("PhasePostInstall", func(t *testing.T) {
+		assert.Empty(t, cfg.InstructionsForPhase(build.PhasePostInstall))
+	})
+}
+
+func TestPythonConfigWithPoetryNoInstallAndRequirements(t *testing.T) {
+	cfg := config.PythonConfig{
+		Version: "python3",
+		Requirements: config.RequirementsConfig{
+			{From: "local", Source: "pyproject.toml"},
+			{From: "local", Source: "poetry.lock"},
+		},
+		Poetry: config.PoetryConfig{
+			Version:   "==2.2.1",
+			NoInstall: config.Flag{True: true, Set: true},
+		},
+	}
+
+	t.Run("PhasePreInstall", func(t *testing.T) {
+		assert.Equal(t,
+			[]build.Instruction{
+				build.Copy{Sources: []string{"pyproject.toml", "poetry.lock"}, Destination: "./", Exclude: []string{}},
+				build.Run{Command: "python3", Arguments: []string{"-m", "venv", "/opt/lib/venv"}},
+				build.Env{Definitions: map[string]string{"PATH": "/opt/lib/venv/bin:$PATH", "VIRTUAL_ENV": "/opt/lib/venv"}},
+				build.RunAll{Runs: []build.Run{
+					{Command: "python3", Arguments: []string{"-m", "pip", "install", "-U", "setuptools!=60.9.0"}},
+					{Command: "python3", Arguments: []string{"-m", "pip", "install", "-U", "wheel", "tox", "pip"}}}},
+				build.Env{Definitions: map[string]string{"POETRY_VIRTUALENVS_PATH": "/opt/lib/poetry"}},
+				build.Run{Command: "python3", Arguments: []string{"-m", "pip", "install", "-U", "poetry==2.2.1"}},
+				build.Run{Command: "mkdir -p", Arguments: []string{"/opt/lib/poetry"}}},
+			cfg.InstructionsForPhase(build.PhasePreInstall),
+		)
+	})
+}
+
+func TestPythonConfigYAMLMergePoetryNoInstall(t *testing.T) {
+	cfg, err := config.ReadYAMLConfig([]byte(`---
+    version: v4
+    base: foo
+    python:
+      version: python3
+      requirements: [pyproject.toml, poetry.lock]
+      poetry:
+        version: ==2.2.1
+        no-install: true
+    variants:
+      test:
+        python:
+          poetry:
+            version: ==2.2.1
+      prod:
+        python:
+          poetry:
+            no-install: false`))
+
+	if assert.NoError(t, err) {
+		err = config.ExpandIncludesAndCopies(cfg, "test")
+		assert.Nil(t, err)
+
+		testVariant, err := config.GetVariant(cfg, "test")
+		if assert.NoError(t, err) {
+			assert.Equal(t, "==2.2.1", testVariant.Python.Poetry.Version)
+			assert.Equal(t, true, testVariant.Python.Poetry.NoInstall.True)
+		}
+
+		err = config.ExpandIncludesAndCopies(cfg, "prod")
+		assert.Nil(t, err)
+
+		prodVariant, err := config.GetVariant(cfg, "prod")
+		if assert.NoError(t, err) {
+			assert.Equal(t, "==2.2.1", prodVariant.Python.Poetry.Version)
+			assert.Equal(t, false, prodVariant.Python.Poetry.NoInstall.True)
+		}
+	}
+}
+
 func TestPythonConfigInstructionsWithUv(t *testing.T) {
 	cfg := config.PythonConfig{
 		Version: "python3",
