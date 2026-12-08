@@ -37,6 +37,19 @@ const (
 	imageFsKey
 )
 
+var rootDir string
+
+func init() {
+	var err error
+
+	ex, err := os.Executable()
+	if err != nil {
+		panic(err)
+	}
+
+	rootDir = filepath.Join(filepath.Dir(ex))
+}
+
 func defineSteps(ctx *godog.ScenarioContext) {
 	ctx.Step(`^"([\w-\./]+)" as a working directory`, createWorkingDirectory)
 	ctx.Step(`^this "([\w-\.]+)"(?: (file|executable))?`, createFile)
@@ -57,13 +70,20 @@ func defineSteps(ctx *godog.ScenarioContext) {
 }
 
 func TestExamples(t *testing.T) {
+	tags := os.Getenv("BLUBBER_ONLY_EXAMPLES")
+
+	reportSuffix := "all"
+	if tags != "" {
+		reportSuffix = tags
+	}
+
 	suite := godog.TestSuite{
 		ScenarioInitializer: initializeScenario,
 		Options: &godog.Options{
-			Format:   "pretty",
-			Paths:    []string{"examples"},
+			Format:   "pretty,junit:report-examples-" + reportSuffix + ".xml",
+			Paths:    []string{filepath.Join(rootDir, "examples")},
 			TestingT: t,
-			Tags:     os.Getenv("BLUBBER_ONLY_EXAMPLES"),
+			Tags:     tags,
 		},
 	}
 
@@ -113,7 +133,9 @@ func createWorkingDirectory(ctx context.Context, srcDir string) (context.Context
 	}
 
 	ctx = context.WithValue(ctx, wdKey, dir)
-	err = dir.CopyFrom(srcDir)
+
+	// qualify the source path relative to the examples.test executable path
+	err = dir.CopyFrom(filepath.Join(rootDir, srcDir))
 
 	if err != nil {
 		return ctx, errors.Wrapf(err, "failed to create a new working directory from %s", srcDir)
@@ -170,7 +192,7 @@ func buildVariantWithContexts(ctx context.Context, andRun string, variant string
 				opt.FrontendAttrs["context:"+name] = path
 			} else {
 				opt.FrontendAttrs["context:"+name] = "local:" + name
-				opt.LocalDirs[name] = path
+				opt.LocalDirs[name] = filepath.Join(rootDir, path)
 			}
 		}
 

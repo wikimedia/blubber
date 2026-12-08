@@ -55,12 +55,16 @@ run-acceptance-tests:
   image: '${TEST_ACCEPTANCE_IMAGE_REF}'
   variables:
     BLUBBER_TEST_IMAGE: '${TEST_BUILDKIT_IMAGE_REF}'
-  script:
-    - cd /srv/app
-    - ./examples.test
+  script: /srv/app/examples.test
   parallel:
     matrix:
       - BLUBBER_ONLY_EXAMPLES: ['@set1', '@set2', '@set3', '@set4']
+  artifacts:
+    when: always
+    paths:
+      - 'report-*.xml'
+    reports:
+      junit: 'report-*.xml'
 
 # Publish a new version of the buildkit frontend each time a tag is pushed or
 # an MR is merged to an experimental branch.
