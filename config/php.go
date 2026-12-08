@@ -43,16 +43,19 @@ func (pc PhpConfig) InstructionsForPhase(phase build.Phase) []build.Instruction 
 
 	switch phase {
 	case build.PhasePreInstall:
-		var composerInstall build.RunAll
 		if len(pc.Requirements) > 0 {
-
-			composerInstall = build.RunAll{[]build.Run{
-				{"composer install", []string{"--no-scripts"}},
-			}}
+			installArgs := []string{"--no-scripts"}
+			checkArgs := []string{}
 
 			if pc.Production.True {
-				composerInstall.Runs[0].Arguments = append(composerInstall.Runs[0].Arguments, "--no-dev")
+				installArgs = append(installArgs, "--no-dev")
+				checkArgs = append(checkArgs, "--no-dev")
 			}
+
+			composerInstall := build.RunAll{[]build.Run{
+				{"composer install", installArgs},
+				{"composer check-platform-reqs", checkArgs},
+			}}
 
 			ins = append(ins, composerInstall)
 		}

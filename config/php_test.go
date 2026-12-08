@@ -77,6 +77,7 @@ func TestPhpConfigInstructions(t *testing.T) {
 				build.Copy{[]string{"composer.json"}, "./", []string{}},
 				build.RunAll{[]build.Run{
 					{"composer install", []string{"--no-scripts"}},
+					{"composer check-platform-reqs", []string{}},
 				}},
 			},
 			cfg.InstructionsForPhase(build.PhasePreInstall),
@@ -110,6 +111,7 @@ func TestPhpConfigInstructionsProduction(t *testing.T) {
 				build.Copy{[]string{"composer.json"}, "./", []string{}},
 				build.RunAll{[]build.Run{
 					{"composer install", []string{"--no-scripts", "--no-dev"}},
+					{"composer check-platform-reqs", []string{"--no-dev"}},
 				}},
 			},
 			cfg.InstructionsForPhase(build.PhasePreInstall),
