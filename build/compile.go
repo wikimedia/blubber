@@ -4,6 +4,7 @@ import (
 	"context"
 	"unicode/utf8"
 
+	"github.com/containerd/containerd/platforms"
 	"github.com/moby/buildkit/client/llb"
 	oci "github.com/opencontainers/image-spec/specs-go/v1"
 	"github.com/pkg/errors"
@@ -14,6 +15,7 @@ import (
 type TargetCompileable interface {
 	PhaseCompileable
 	BaseRef() string
+	BasePlatform() (*oci.Platform, error)
 	Name() string
 }
 
@@ -39,14 +41,29 @@ func Compile(
 	dependencies := []*Target{}
 
 	compile := func(name string, opt ContextOpt) (*Target, error) {
-		res, err, _ := once.Do(name, func() (any, error) {
+		// A variant can be compiled for more than one platform (e.g. when a
+		// base specifies a different platform). Include the platform in the
+		// key.
+		key := name
+		if opt.Platform != nil {
+			key += "@" + platforms.Format(platforms.Normalize(*opt.Platform))
+		}
+
+		res, err, _ := once.Do(key, func() (any, error) {
 			compileable, ok := compileables[name]
 			if !ok {
 				return nil, nil
 			}
 
+			basePlatform, err := compileable.BasePlatform()
+			if err != nil {
+				return nil, errors.Wrapf(err, "invalid base platform for %q", name)
+			}
+
 			target := NewTarget(compileable.Name(), compileable.BaseRef(), opt.Platform, bo)
-			err := target.Initialize(ctx)
+			target.BasePlatform = basePlatform
+
+			err = target.Initialize(ctx)
 			if err != nil {
 				return nil, err
 			}

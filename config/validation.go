@@ -12,6 +12,7 @@ import (
 	"sync"
 	"text/template"
 
+	"github.com/containerd/containerd/platforms"
 	"github.com/distribution/distribution/reference"
 	"gopkg.in/go-playground/validator.v9"
 )
@@ -55,6 +56,7 @@ var (
 		"httpurl":           `{{.Field}}: "{{.Value}}" is not a valid HTTP/HTTPS URL`,
 		"imageref":          `{{.Field}}: "{{.Value}}" is not a valid image reference`,
 		"nodeenv":           `{{.Field}}: "{{.Value}}" is not a valid Node environment name`,
+		"platform":          `{{.Field}}: "{{.Value}}" is not a valid platform`,
 		"pypkgver":          `{{.Field}}: "{{.Value}}" is not a valid Python package version specification`,
 		"relativelocal":     `{{.Field}}: path must be relative when "from" is "local"`,
 		"required":          `{{.Field}}: is required`,
@@ -85,6 +87,7 @@ var (
 		"imageref":         isImageRef,
 		"isfalse":          isFalse,
 		"istrue":           isTrue,
+		"platform":         isPlatform,
 		"pypkgver":         isPythonPackageVersion,
 		"relativelocal":    isRelativePathForLocalArtifact,
 		"requiredwithdest": isSetIfDestinationIsSet,
@@ -226,6 +229,12 @@ func isImageRef(_ context.Context, fl validator.FieldLevel) bool {
 	value := fl.Field().String()
 
 	return reference.ReferenceRegexp.MatchString(value)
+}
+
+func isPlatform(_ context.Context, fl validator.FieldLevel) bool {
+	_, err := platforms.Parse(fl.Field().String())
+
+	return err == nil
 }
 
 func isEnvironmentVariables(_ context.Context, fl validator.FieldLevel) bool {

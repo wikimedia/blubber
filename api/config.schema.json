@@ -224,8 +224,25 @@
           "$ref" : "#/$defs/v4.CustomBuilder"
         },
         "base" : {
-          "type" : [ "string", "null" ],
-          "description" : "Base build context for the variant. This may be another variant, a [named context](https://docs.docker.com/build/concepts/context/#named-contexts), or an image."
+          "description" : "Base build context for the variant. This may be another variant, a [named context](https://docs.docker.com/build/concepts/context/#named-contexts), or an image.\n\nExample\n\n```yaml\nbase: docker-registry.wikimedia.org/bookworm\n```\n\nExample (with additional options)\n\n```yaml\nbase:\n  ref: docker-registry.wikimedia.org/bookworm\n  platform: linux/amd64\n```",
+          "oneOf" : [ {
+            "type" : [ "string", "null" ],
+            "description" : "Shorthand configuration of the base build context."
+          }, {
+            "type" : "object",
+            "description" : "Base build context with additional options.",
+            "additionalProperties" : false,
+            "properties" : {
+              "ref" : {
+                "type" : "string",
+                "description" : "Base build context for the variant. This may be another variant, a [named context](https://docs.docker.com/build/concepts/context/#named-contexts), or an image."
+              },
+              "platform" : {
+                "type" : "string",
+                "description" : "Platform to use when the base is resolved, e.g. `linux/amd64`. Defaults to the target platform.\n\nA variant that sets its own base `ref` does not inherit the platform of the root base. A variant that sets only `platform` uses the inherited `ref` with the given platform."
+              }
+            }
+          } ]
         },
         "runs" : {
           "type" : "object",

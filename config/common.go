@@ -7,7 +7,7 @@ import (
 // CommonConfig holds the configuration fields common to both the root config
 // and each configured variant.
 type CommonConfig struct {
-	Base       string          `json:"base" validate:"omitempty,context"`
+	Base       BaseConfig      `json:"base"`
 	Arguments  ArgumentsConfig `json:"arguments" validate:"envvars"`
 	Apt        AptConfig       `json:"apt"`
 	Builders   BuildersConfig  `json:"builders" validate:"uniquetypesexcept=config.BuilderConfig,notallowedwith=node php python builder,dive"`
@@ -40,10 +40,7 @@ func (cc *CommonConfig) Dependencies() []string {
 
 // Merge takes another CommonConfig and merges its fields this one's.
 func (cc *CommonConfig) Merge(cc2 CommonConfig) {
-	if cc2.Base != "" {
-		cc.Base = cc2.Base
-	}
-
+	cc.Base.Merge(cc2.Base)
 	cc.Arguments.Merge(cc2.Arguments)
 	cc.Apt.Merge(cc2.Apt)
 	cc.Builders.Merge(cc2.Builders)
@@ -93,5 +90,5 @@ func (cc *CommonConfig) InstructionsForPhase(phase build.Phase) []build.Instruct
 // IsScratch returns whether this is configuration for a scratch image (no
 // base image).
 func (cc *CommonConfig) IsScratch() bool {
-	return cc.Base == ""
+	return cc.Base.IsScratch()
 }

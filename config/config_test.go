@@ -64,10 +64,10 @@ func TestVariantCompileables(t *testing.T) {
 			},
 			Variants: map[string]config.VariantConfig{
 				"repo": {
-					CommonConfig: config.CommonConfig{Base: "local"},
+					CommonConfig: config.CommonConfig{Base: config.BaseConfig{Ref: "local"}},
 				},
 				"foo": {
-					CommonConfig: config.CommonConfig{Base: "repo"},
+					CommonConfig: config.CommonConfig{Base: config.BaseConfig{Ref: "repo"}},
 				},
 			},
 		}

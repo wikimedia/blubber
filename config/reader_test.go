@@ -88,13 +88,13 @@ func TestMultiLevelIncludes(t *testing.T) {
 		config.BuildIncludesDepGraph(cfg)
 		dev, _ := config.ExpandVariant(cfg, "development")
 
-		assert.Equal(t, "foo-devel", dev.Base)
+		assert.Equal(t, "foo-devel", dev.Base.Ref)
 		assert.Equal(t, "foo", dev.Runs.As)
 		assert.Equal(t, uint(123), dev.Runs.UID)
 
 		test, _ := config.ExpandVariant(cfg, "test")
 
-		assert.Equal(t, "foo-devel", test.Base)
+		assert.Equal(t, "foo-devel", test.Base.Ref)
 		assert.Equal(t, "foo", test.Runs.As)
 		assert.Equal(t, uint(123), test.Runs.UID)
 
@@ -126,10 +126,10 @@ func TestCopiesIncludes(t *testing.T) {
 		test, _ := config.GetVariant(cfg, "test")
 		dev, _ := config.GetVariant(cfg, "development")
 
-		assert.Equal(t, "foo-devel", dev.Base)
+		assert.Equal(t, "foo-devel", dev.Base.Ref)
 		assert.Equal(t, "foo", dev.Runs.As)
 
-		assert.Equal(t, "foo-test", test.Base)
+		assert.Equal(t, "foo-test", test.Base.Ref)
 		assert.Equal(t, "runuser", test.Runs.As)
 
 		assert.True(t, test.Runs.Insecurely.True)
@@ -189,7 +189,7 @@ func TestMultiIncludes(t *testing.T) {
 		variant, err := config.ExpandVariant(cfg, "lizardman")
 
 		if assert.NoError(t, err) {
-			assert.Equal(t, "immoral", variant.Base)
+			assert.Equal(t, "immoral", variant.Base.Ref)
 		}
 	}
 }
@@ -318,7 +318,7 @@ func TestGetVariant(t *testing.T) {
 
 	config.BuildIncludesDepGraph(cfg)
 	dev, _ := config.GetVariant(cfg, "development")
-	assert.Equal(t, "", dev.Base)
+	assert.Equal(t, "", dev.Base.Ref)
 	assert.Equal(t, "", dev.Runs.As)
 	assert.Equal(t, uint(123), dev.Runs.UID)
 
@@ -328,7 +328,7 @@ func TestGetVariant(t *testing.T) {
 	assert.NoError(t, err)
 
 	dev, _ = config.GetVariant(cfg, "development")
-	assert.Equal(t, "foo-devel", dev.Base)
+	assert.Equal(t, "foo-devel", dev.Base.Ref)
 	assert.Equal(t, "foo", dev.Runs.As)
 	assert.Equal(t, uint(123), dev.Runs.UID)
 

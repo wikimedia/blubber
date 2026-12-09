@@ -41,15 +41,18 @@ const (
 // Target is used during compilation to keep track of build arguments, the
 // compiled LLB state, image configuration.
 type Target struct {
-	Name     string
-	Base     string
-	Image    *TargetImage
-	Options  Options
-	state    llb.State
-	image    *oci.Image
-	platform *oci.Platform
-	user     string
-	ctx      context.Context
+	Name string
+	Base string
+	// BasePlatform is the platform to use when the base is resolved. If it is
+	// nil, the target platform is used.
+	BasePlatform *oci.Platform
+	Image        *TargetImage
+	Options      Options
+	state        llb.State
+	image        *oci.Image
+	platform     *oci.Platform
+	user         string
+	ctx          context.Context
 }
 
 // NewTarget constructs a [Target] using the given arguments and defaults
@@ -97,7 +100,7 @@ func (target *Target) Initialize(ctx context.Context) error {
 	target.ctx = ctx
 
 	if target.Base != "" {
-		state, img, err := target.NamedContext(target.Base, ContextOpt{})
+		state, img, err := target.NamedContext(target.Base, ContextOpt{Platform: target.BasePlatform})
 		if err != nil {
 			return err
 		}

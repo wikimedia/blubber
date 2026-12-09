@@ -20,8 +20,9 @@ type Instruction interface {
 // Base is a concrete build instruction for declaring the base container image
 // to start with.
 type Base struct {
-	Image string // image identifier
-	Stage string // optional internal name used for multi-stage builds
+	Image    string // image identifier
+	Platform string // optional platform to use when the image is resolved
+	Stage    string // optional internal name used for multi-stage builds
 }
 
 // Compile to the given [Target]

@@ -79,7 +79,7 @@ func TestVariantDependencies(t *testing.T) {
 			},
 		},
 	}
-	vcfg.Base = "dep6"
+	vcfg.Base = config.BaseConfig{Ref: "dep6"}
 
 	assert.Equal(
 		t,
@@ -123,7 +123,7 @@ func TestVariantConfigInstructions(t *testing.T) {
 
 		t.Run("with a given base", func(t *testing.T) {
 			cfg := config.NewVariantConfig("foovariant")
-			cfg.Base = "foobase"
+			cfg.Base = config.BaseConfig{Ref: "foobase"}
 
 			ins := cfg.InstructionsForPhase(build.PhasePrivileged)
 
@@ -143,7 +143,7 @@ func TestVariantConfigInstructions(t *testing.T) {
 		t.Run("with copies", func(t *testing.T) {
 			cfg := config.VariantConfig{
 				CommonConfig: config.CommonConfig{
-					Base:  "foobase",
+					Base:  config.BaseConfig{Ref: "foobase"},
 					Lives: config.LivesConfig{UserConfig: config.UserConfig{UID: 123, GID: 223}},
 				},
 				Copies: config.CopiesConfig{
@@ -181,7 +181,7 @@ func TestVariantConfigInstructions(t *testing.T) {
 		t.Run("without Runs.Insecurely", func(t *testing.T) {
 			cfg := config.VariantConfig{
 				CommonConfig: config.CommonConfig{
-					Base: "foobase",
+					Base: config.BaseConfig{Ref: "foobase"},
 					Lives: config.LivesConfig{
 						UserConfig: config.UserConfig{
 							As: "foouser",

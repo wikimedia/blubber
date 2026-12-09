@@ -1,6 +1,8 @@
 package config
 
 import (
+	oci "github.com/opencontainers/image-spec/specs-go/v1"
+
 	"gitlab.wikimedia.org/repos/releng/blubber/build"
 )
 
@@ -27,8 +29,8 @@ func (vc *VariantConfig) Dependencies() []string {
 		vc.CommonConfig.Dependencies()...,
 	)
 
-	if vc.Base != "" && vc.Base != build.LocalContextKeyword {
-		deps = append(deps, vc.Base)
+	if !vc.Base.IsScratch() && vc.Base.Ref != build.LocalContextKeyword {
+		deps = append(deps, vc.Base.Ref)
 	}
 
 	return deps
@@ -106,7 +108,7 @@ func (vc *VariantConfig) InstructionsForPhase(phase build.Phase) []build.Instruc
 		if vc.IsScratch() {
 			baseIns = build.ScratchBase{Stage: vc.name}
 		} else {
-			baseIns = build.Base{Image: vc.Base, Stage: vc.name}
+			baseIns = build.Base{Image: vc.Base.Ref, Platform: vc.Base.Platform, Stage: vc.name}
 		}
 
 		instructions = append([]build.Instruction{baseIns}, instructions...)
@@ -117,7 +119,14 @@ func (vc *VariantConfig) InstructionsForPhase(phase build.Phase) []build.Instruc
 
 // BaseRef returns the base ref, implementing [build.TargetCompileable].
 func (vc *VariantConfig) BaseRef() string {
-	return vc.Base
+	return vc.Base.Ref
+}
+
+// BasePlatform returns the platform to use when the base ref is resolved,
+// implementing [build.TargetCompileable]. It returns nil if no platform is
+// set.
+func (vc *VariantConfig) BasePlatform() (*oci.Platform, error) {
+	return vc.Base.OCIPlatform()
 }
 
 // Name returns the variant name, implementing [build.TargetCompileable].

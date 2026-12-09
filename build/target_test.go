@@ -103,6 +103,40 @@ func TestInitialize(t *testing.T) {
 	req.Equal(execOps[0].Exec.Meta.User, "root")
 }
 
+func TestInitializeWithBasePlatform(t *testing.T) {
+	ctx := context.Background()
+	req := require.New(t)
+
+	options := build.NewOptions()
+	options.BuildPlatform = oci.Platform{OS: "linux", Architecture: "amd64"}
+	options.TargetPlatforms = []oci.Platform{{OS: "linux", Architecture: "arm64"}}
+	options.MetaResolver = testmetaresolver.New(
+		"docker-registry.wikimedia.org/foo/base",
+		oci.Image{Config: oci.ImageConfig{User: "root"}},
+	)
+
+	target := build.NewTarget("foo", "docker-registry.wikimedia.org/foo/base", nil, *options)
+	target.BasePlatform = &oci.Platform{OS: "linux", Architecture: "amd64"}
+
+	req.NoError(target.Initialize(ctx))
+
+	target.RunShell("foo")
+
+	def, image, err := target.Marshal(ctx)
+	req.NoError(err)
+	req.NotNil(image)
+
+	// The base image should have been resolved for the base platform
+	req.Equal("linux", image.OS)
+	req.Equal("amd64", image.Architecture)
+
+	// The target platform does not change (the same as FROM --platform in a
+	// Dockerfile)
+	llbreq := llbtest.New(t, def)
+	_, execOps := llbreq.ContainsNExecOps(1)
+	req.Contains(execOps[0].Exec.Meta.Env, "TARGETPLATFORM=linux/arm64")
+}
+
 func TestBuildEnv(t *testing.T) {
 	ctx := context.Background()
 	req := require.New(t)

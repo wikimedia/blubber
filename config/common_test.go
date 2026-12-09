@@ -18,13 +18,13 @@ func TestCommonConfigYAML(t *testing.T) {
 
 	assert.Nil(t, err)
 
-	assert.Equal(t, "fooimage", cfg.Base)
+	assert.Equal(t, "fooimage", cfg.Base.Ref)
 	assert.Equal(t, []string{"/bin/foo"}, cfg.EntryPoint)
 
 	err = config.ExpandIncludesAndCopies(cfg, "build")
 	variant, err := config.GetVariant(cfg, "build")
 
-	assert.Equal(t, "fooimage", variant.Base)
+	assert.Equal(t, "fooimage", variant.Base.Ref)
 	assert.Equal(t, []string{"/bin/foo"}, variant.EntryPoint)
 }
 
@@ -40,7 +40,7 @@ func TestCommonConfigValidation(t *testing.T) {
 	t.Run("base", func(t *testing.T) {
 		t.Run("ok", func(t *testing.T) {
 			err := config.Validate(config.CommonConfig{
-				Base: "foo",
+				Base: config.BaseConfig{Ref: "foo"},
 			})
 
 			assert.Nil(t, err)
@@ -48,7 +48,7 @@ func TestCommonConfigValidation(t *testing.T) {
 
 		t.Run("optional", func(t *testing.T) {
 			err := config.Validate(config.CommonConfig{
-				Base: "",
+				Base: config.BaseConfig{Ref: ""},
 			})
 
 			assert.False(t, config.IsValidationError(err))
@@ -56,13 +56,13 @@ func TestCommonConfigValidation(t *testing.T) {
 
 		t.Run("bad", func(t *testing.T) {
 			err := config.Validate(config.CommonConfig{
-				Base: "foo fighter",
+				Base: config.BaseConfig{Ref: "foo fighter"},
 			})
 
 			if assert.True(t, config.IsValidationError(err)) {
 				msg := config.HumanizeValidationError(err)
 
-				assert.Equal(t, `base: "foo fighter" is not a valid build context (variant, image, target, etc.)`, msg)
+				assert.Equal(t, `ref: "foo fighter" is not a valid build context (variant, image, target, etc.)`, msg)
 			}
 		})
 	})
