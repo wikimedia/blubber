@@ -7,7 +7,7 @@ Feature: Defining the build and runtime environment
   Background:
     Given "examples/hello-world" as a working directory
 
-  @set4
+  @set1
   Scenario: Rely on the default values
     Given this "blubber.yaml"
       """
@@ -54,7 +54,7 @@ Feature: Defining the build and runtime environment
       | 1234 | 1235 | README.md |
       | 1234 | 1235 | hello.sh  |
 
-  @set2
+  @set3
   Scenario: Customize the runtime process owner
     Given this "blubber.yaml"
       """
@@ -74,7 +74,7 @@ Feature: Defining the build and runtime environment
     And the image will have the group "apprunner" with GID 4320
     And the image runtime user will be "4321"
 
-  @set3
+  @set2
   Scenario: Disable the unprivileged runtime process owner
     Given this "blubber.yaml"
       """
@@ -93,7 +93,7 @@ Feature: Defining the build and runtime environment
     When you build the "hello" variant
     Then the image runtime user will be "1234"
 
-  @set4
+  @set2
   Scenario: Defining extra environment variables
     Given this "blubber.yaml"
       """
@@ -113,7 +113,7 @@ Feature: Defining the build and runtime environment
       | FOO=bar |
       | BAZ=qux |
 
-  @set1
+  @set4
   Scenario: Changing the default runtime directory
     Given this "blubber.yaml"
       """

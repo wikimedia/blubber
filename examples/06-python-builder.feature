@@ -36,7 +36,7 @@ Feature: Python builder
     When you build and run the "hello" variant
     Then the entrypoint will have run successfully
 
-  @set2
+  @set4
   Scenario: Installing Python application using use-system-site-packages
     Given this "blubber.yaml"
       """
@@ -59,7 +59,7 @@ Feature: Python builder
     When you build and run the "hello" variant
     Then the entrypoint will have run successfully
 
-  @set1
+  @set4
   Scenario: Installing specific versions of core Python packages
     Given this "blubber.yaml"
       """
@@ -81,7 +81,7 @@ Feature: Python builder
     When you build and run the "hello" variant
     Then the entrypoint will have run successfully
 
-  @set2
+  @set1
   Scenario: Installing Python application dependencies via Poetry
     Given this "blubber.yaml"
       """
@@ -143,7 +143,7 @@ Feature: Python builder
     When you build and run the "hello" variant
     Then the entrypoint will have run successfully
 
-  @set3
+  @set2
   Scenario: Installing Poetry without installing dependencies
     Given this "blubber.yaml"
       """

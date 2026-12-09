@@ -11,7 +11,7 @@ Feature: Basic usage
   Background:
     Given "examples/hello-world" as a working directory
 
-  @set1
+  @set3
   Scenario: Copy in a script and run it as the container entry point
     Given this "blubber.yaml"
       """
@@ -50,7 +50,7 @@ Feature: Basic usage
     And the image will not have the following files in the default working directory
       | README.md |
 
-  @set3
+  @set1
   Scenario: Files are excluded using explicit glob patterns
     Given this "blubber.yaml"
       """

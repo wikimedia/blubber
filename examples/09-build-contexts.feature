@@ -15,7 +15,7 @@ Feature: Build contexts
   [buildx-build-contexts]: https://docs.docker.com/reference/cli/docker/buildx/build/#build-context
   [buildx-bake-contexts]: https://docs.docker.com/build/bake/contexts/
 
-  @set1
+  @set3
   Scenario: Copying files from a build context
     Given "examples/hello-world-wrapper" as a working directory
     And this "blubber.yaml"
@@ -52,7 +52,7 @@ Feature: Build contexts
       | hello.sh |
     And the entrypoint will have run successfully
 
-  @set2
+  @set1
   Scenario: Providing a base image using a build context
     Given "examples/hello-world" as a working directory
     And this "blubber.yaml"

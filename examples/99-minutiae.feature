@@ -7,7 +7,7 @@ Feature: Minutiae
   Background:
     Given "examples/hello-world" as a working directory
 
-  @set1
+  @set3
   Scenario: Blubber embeds its version as a label
     Given this "blubber.yaml"
       """
@@ -19,7 +19,7 @@ Feature: Minutiae
     Then the image will include labels
       | blubber.version |
 
-  @set2
+  @set3
   Scenario: Blubber embeds the target variant name as a label
     Given this "blubber.yaml"
       """

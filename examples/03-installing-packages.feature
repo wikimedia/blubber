@@ -6,7 +6,7 @@ Feature: Installing packages
   Background:
     Given "examples/hello-world-c" as a working directory
 
-  @set1
+  @set2
   Scenario: Install additional build dependencies
     Given this "blubber.yaml"
       """
@@ -23,7 +23,7 @@ Feature: Installing packages
     Then the image will have the following files in "/usr/bin"
       | gcc |
 
-  @set2
+  @set1
   Scenario: Install from additional APT sources
     Given this "blubber.yaml"
       """
@@ -45,7 +45,7 @@ Feature: Installing packages
     Then the image will have the following files in "/usr/bin"
       | otelcol-contrib |
 
-  @set3
+  @set2
   Scenario: Provide a public key for an additional APT source
     Given this "blubber.yaml"
       """

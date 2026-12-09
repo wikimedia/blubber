@@ -6,7 +6,7 @@ Feature: Python builder with uv
   Background:
     Given "examples/hello-world-python-uv" as a working directory
 
-  @set3
+  @set2
   Scenario: Installing Python application dependencies via uv sync
     Given this "blubber.yaml"
       """
@@ -26,7 +26,7 @@ Feature: Python builder with uv
     When you build and run the "hello" variant
     Then the entrypoint will have run successfully
 
-  @set4
+  @set1
   Scenario: Installing Python application dependencies via uv pip install
     Given this "blubber.yaml"
       """

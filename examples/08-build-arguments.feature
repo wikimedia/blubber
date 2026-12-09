@@ -7,7 +7,7 @@ Feature: Build arguments
   resulting image configuration and should not be used to store sensitive
   values.
 
-  @set1
+  @set3
   Scenario: Using an argument to generalize a builder/variant
     Given "examples/web-app" as a working directory
     And this "blubber.yaml"

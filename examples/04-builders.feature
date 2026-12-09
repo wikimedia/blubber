@@ -4,7 +4,7 @@ Feature: Builders
   Many will require a build step: some process that creates additional files
   in the image's local filesystem needed at runtime.
 
-  @set3
+  @set4
   Scenario: Compiling an application from source
     Given "examples/hello-world-c" as a working directory
     And this "blubber.yaml"
@@ -26,7 +26,7 @@ Feature: Builders
     Then the image will have the following files in the default working directory
       | hello |
 
-  @set4
+  @set1
   Scenario: Compiling an application using multiple builders
     Given "examples/hello-world-go" as a working directory
     And this "blubber.yaml"
@@ -48,7 +48,7 @@ Feature: Builders
     Then the image will have the following files in the default working directory
       | hello-world-go |
 
-  @set1
+  @set4
   Scenario: Defining inline builder scripts
     Given "examples/hello-world-go" as a working directory
     And this "blubber.yaml"
@@ -84,7 +84,7 @@ Feature: Builders
     Then the image will have the following files in "/"
       | hello |
 
-  @set2
+  @set3
   Scenario: Excluding files from requirements by glob pattern
     Given "examples/hello-world-c" as a working directory
     And this "blubber.yaml"
@@ -110,7 +110,7 @@ Feature: Builders
     Then the image will not have the following files in the default working directory
       | README.md |
 
-  @set1
+  @set4
   Scenario: Using caches to speed up builds
     Given "examples/hello-world-go" as a working directory
     And this "blubber.yaml"
@@ -137,7 +137,7 @@ Feature: Builders
     Then the image will have the following files in the default working directory
       | hello-world-go |
 
-  @set4
+  @set3
   Scenario: Using a mount to read files from another variant
     Given "examples/web-app" as a working directory
     And this "blubber.yaml"
