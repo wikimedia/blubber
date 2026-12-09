@@ -17,7 +17,7 @@ import (
 // contains only production dependencies.
 type ArtifactsConfig struct {
 	From        string   `json:"from" validate:"required,context"`
-	Source      string   `json:"source" validate:"requiredwith=destination,relativelocal"`
+	Source      string   `json:"source" validate:"requiredwithdest,relativelocal"`
 	Destination string   `json:"destination"`
 	Exclude     []string `json:"exclude"`
 }

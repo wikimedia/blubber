@@ -21,7 +21,6 @@ require (
 	github.com/raviqqe/gherkin2markdown v0.0.0-20250505141152-891ab8c31337
 	github.com/santhosh-tekuri/jsonschema/v5 v5.3.1
 	github.com/stretchr/testify v1.10.0
-	github.com/utahta/go-openuri v0.1.0
 	github.com/wk8/go-ordered-map v0.1.0
 	gitlab.wikimedia.org/repos/releng/llbtest v0.0.1
 	golang.org/x/lint v0.0.0-20200302205851-738671d3881b

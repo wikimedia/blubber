@@ -58,7 +58,7 @@ var (
 		"pypkgver":          `{{.Field}}: "{{.Value}}" is not a valid Python package version specification`,
 		"relativelocal":     `{{.Field}}: path must be relative when "from" is "local"`,
 		"required":          `{{.Field}}: is required`,
-		"requiredwith":      `{{.Field}}: is required if "{{.Param}}" is also set`,
+		"requiredwithdest":  `{{.Field}}: is required if "destination" is also set`,
 		"unique":            `{{.Field}}: cannot contain duplicates`,
 		"uniqueartifacts":   `{{.Field}}: cannot contain duplicates`,
 		"username":          `{{.Field}}: "{{.Value}}" is not a valid user name`,
@@ -76,21 +76,21 @@ var (
 	}
 
 	validatorFuncs = map[string]validator.FuncCtx{
-		"abspath":         isAbsNonRootPath,
-		"debiancomponent": isDebianComponent,
-		"debianpackage":   isDebianPackage,
-		"debianrelease":   isDebianRelease,
-		"envvars":         isEnvironmentVariables,
-		"httpurl":         isHTTPURL,
-		"imageref":        isImageRef,
-		"isfalse":         isFalse,
-		"istrue":          isTrue,
-		"pypkgver":        isPythonPackageVersion,
-		"relativelocal":   isRelativePathForLocalArtifact,
-		"requiredwith":    isSetIfOtherFieldIsSet,
-		"uniqueartifacts": uniqueByEquality[ArtifactsConfig],
-		"variantref":      isVariantReference,
-		"variants":        hasVariantNames,
+		"abspath":          isAbsNonRootPath,
+		"debiancomponent":  isDebianComponent,
+		"debianpackage":    isDebianPackage,
+		"debianrelease":    isDebianRelease,
+		"envvars":          isEnvironmentVariables,
+		"httpurl":          isHTTPURL,
+		"imageref":         isImageRef,
+		"isfalse":          isFalse,
+		"istrue":           isTrue,
+		"pypkgver":         isPythonPackageVersion,
+		"relativelocal":    isRelativePathForLocalArtifact,
+		"requiredwithdest": isSetIfDestinationIsSet,
+		"uniqueartifacts":  uniqueByEquality[ArtifactsConfig],
+		"variantref":       isVariantReference,
+		"variants":         hasVariantNames,
 		// Can be used with array or slice fields
 		"uniquetypesexcept": uniqueTypesExcept,
 		// Note this validator cannot be used with fields that contain a struct. See function
@@ -262,12 +262,12 @@ func isRelativePathForLocalArtifact(_ context.Context, fl validator.FieldLevel) 
 	return !(path.IsAbs(value) || strings.HasPrefix(path.Clean(value), ".."))
 }
 
-func isSetIfOtherFieldIsSet(_ context.Context, fl validator.FieldLevel) bool {
-	if otherField, err := ResolveJSONPath(fl.Param(), fl.Parent().Interface()); err == nil {
-		return isZeroValue(reflect.ValueOf(otherField)) || !isZeroValue(fl.Field())
-	}
+// isSetIfDestinationIsSet checks that the field is set if the sibling
+// Destination field is set.
+func isSetIfDestinationIsSet(_ context.Context, fl validator.FieldLevel) bool {
+	destination := fl.Parent().FieldByName("Destination").String()
 
-	return false
+	return destination == "" || fl.Field().String() != ""
 }
 
 func isTrue(_ context.Context, fl validator.FieldLevel) bool {

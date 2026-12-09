@@ -52,9 +52,6 @@ func ExpandVariant(config *Config, name string) (*VariantConfig, error) {
 // ExpandIncludesAndCopies resolves 'includes' for the specified variant.  It also expands any
 // variants that are referenced directly or indirectly via 'copies' directives. Finally, it also
 // validates the newly generated configuration.
-//
-// This should be run before policy verification  so that the policy enforcement is applied to the
-// final blubber spec
 func ExpandIncludesAndCopies(config *Config, name string) error {
 	BuildIncludesDepGraph(config)
 

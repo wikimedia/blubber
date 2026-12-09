@@ -21,7 +21,6 @@ const parameters = "config.yaml variant"
 
 var (
 	showHelp    = getopt.BoolLong("help", 'h', "show help/usage")
-	policyURI   = getopt.StringLong("policy", 'p', "", "policy file URI", "uri")
 	showVersion = getopt.BoolLong("version", 'v', "show version information")
 )
 
@@ -68,22 +67,6 @@ func main() {
 		} else {
 			log.Printf("Error: Failed to process config for '%s': %s\n", variant, err)
 			os.Exit(3)
-		}
-	}
-
-	if *policyURI != "" {
-		policy, err := config.ReadPolicyFromURI(*policyURI)
-
-		if err != nil {
-			log.Printf("Error loading policy from %s: %v\n", *policyURI, err)
-			os.Exit(5)
-		}
-
-		err = policy.Validate(*cfg)
-
-		if err != nil {
-			log.Printf("Configuration fails policy check against:\npolicy: %s\nviolation: %v\n", *policyURI, err)
-			os.Exit(6)
 		}
 	}
 
