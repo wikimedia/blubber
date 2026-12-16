@@ -64,7 +64,8 @@ export default defineConfig({
               {text: 'Python builder', link: '/examples/06-python-builder'},
               {text: 'Python builder with uv', link: '/examples/06-1-python-builder-uv'},
               {text: 'NodeJS builder', link: '/examples/07-node-builder'},
-              {text: 'Build arguments', link: '/examples/08-build-arguments'}
+              {text: 'Build arguments', link: '/examples/08-build-arguments'},
+              {text: 'Build contexts', link: '/examples/09-build-contexts'}
             ]
           }
         ],
