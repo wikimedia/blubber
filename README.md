@@ -22,7 +22,7 @@ A Blubber configuration starts with a `syntax` line and a `version`
 declaration.
 
 ```yaml
-# syntax = docker-registry.wikimedia.org/repos/releng/blubber/buildkit:v1.10.0
+# syntax = docker-registry.wikimedia.org/repos/releng/blubber/buildkit:v1.11.0
 version: v4
 variants:
   my-variant:
@@ -85,7 +85,7 @@ not invalidate the cache for expensive dependency installations:
 Example:
 
 ```yaml
-# syntax = docker-registry.wikimedia.org/repos/releng/blubber/buildkit:v1.9.0
+# syntax = docker-registry.wikimedia.org/repos/releng/blubber/buildkit:v1.11.0
 version: v4
 variants:
   build:

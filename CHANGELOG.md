@@ -1,4 +1,36 @@
 
+<a name="v1.11.0"></a>
+## [v1.11.0](https://gitlab.wikimedia.org/repos/releng/blubber/compare/v1.10.0...v1.11.0)
+
+> 2026-12-09
+
+### Build
+
+* Support named contexts
+
+### Config
+
+* Remove policy support
+* Iteratively resolve copies dependencies with includes
+
+### Docs
+
+* Document python3-venv requirement for Python builder
+* Add section on image layer and cache efficiency
+
+### Examples
+
+* Balance acceptance test sets by duration
+
+### PHP
+
+* Run composer check-platform-reqs after composer install
+
+### Python
+
+* Add poetry.no-install option to skip poetry install
+
+
 <a name="v1.10.0"></a>
 ## [v1.10.0](https://gitlab.wikimedia.org/repos/releng/blubber/compare/v1.9.0...v1.10.0)
 
