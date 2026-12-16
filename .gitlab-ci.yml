@@ -75,6 +75,38 @@ build-and-publish-frontend:
     BUILD_TARGETS: buildkit
     TAG: '${CI_COMMIT_TAG}'
 
+# Put the CHANGELOG.md section for this release into an env variable
+save-changelog:
+  stage: publish
+  extends: [.workflow-release, .kokkuri]
+  script: |
+      cl="$(sed -n '/^<a name="'"${CI_COMMIT_TAG}"'"/,/^<a name=/p' | sed '1,4d;$d')"
+      echo "CHANGELOG=$cl" > changelog.env
+  artifacts:
+    reports:
+      dotenv: changelog.env
+
+# Create a release
+create-release:
+  extends: [.workflow-release, .kokkuri]
+  needs: [build-and-publish-frontend, save-changelog]
+  stage: publish
+  script:
+    - 'echo Releasing Blubber ${CI_COMMIT_TAG}'
+  release:
+    tag_name: '${CI_COMMIT_TAG}'
+    description: |
+      # Blubber ${CI_COMMIT_TAG}
+
+      ## Changes
+
+      ${CHANGELOG}
+    assets:
+      links:
+        - name: "${BUILD_AND_PUBLISH_FRONTEND_BUILDKIT_IMAGE_REF}"
+          link_type: image
+          url: https://docker-registry.wikimedia.org/repos/releng/blubber/buildkit/tags/
+
 # Build documentation
 build-documentation:
   stage: build-publish-docs
@@ -88,3 +120,4 @@ publish-documentation:
   stage: build-publish-docs
   needs: [build-documentation]
   extends: [.workflow-docs, .docpub:publish-docs]
+
